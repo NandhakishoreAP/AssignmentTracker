@@ -1,0 +1,113 @@
+@model IEnumerable<Assignment>
+@{
+    ViewData["Title"] = "Assignments";
+    var assignments = Model.ToList();
+    var currentSearch = ViewData["CurrentSearch"] as string;
+    var currentStatus = ViewData["CurrentStatus"] as string;
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<section class="panel hero-panel hero-panel-short">
+    <div class="hero-copy">
+        <span class="eyebrow">Assignment workbench</span>
+        <h1>Manage internship tasks without losing track of status or deadlines.</h1>
+        <p>@(isAdmin ? "Filter by status, search by mentor or company, and jump straight into edits for fast review cycles." : "Filter by status, search by mentor or company, and submit your completed work quickly.")</p>
+        <div class="hero-actions">
+            @if (isAdmin)
+            {
+                <a class="btn btn-primary btn-lg" asp-action="Create">Add Assignment</a>
+            }
+            <a class="btn btn-outline-light btn-lg" asp-action="Index">Reset filters</a>
+        </div>
+    </div>
+</section>
+
+<section class="table-shell mt-4">
+    <div class="workbench-note mb-3">
+        <strong>@(isAdmin ? "Admin view" : "My assignments")</strong>
+        <span>@(isAdmin ? "All assignments are visible here and update as users submit work." : "This view is filtered to your assigned tasks so you can review details and submit on time.")</span>
+    </div>
+    <form method="get" class="row g-3 align-items-end mb-3">
+        <div class="col-lg-6">
+            <label class="form-label" for="search">Search</label>
+            <input class="form-control" id="search" name="search" value="@currentSearch"
+                   placeholder="Title, mentor, company, or department" />
+        </div>
+        <div class="col-lg-3">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status"
+                    asp-items="Html.GetEnumSelectList<AssignmentStatus>()">
+                <option value="">All statuses</option>
+            </select>
+        </div>
+        <div class="col-lg-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Apply</button>
+            <a asp-action="Index" class="btn btn-outline-light flex-grow-1">Clear</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle table-striped">
+            <thead>
+                <tr>
+                    <th>Assignment</th>
+                    <th>Mentor</th>
+                    <th>Due</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (assignments.Any())
+                {
+                    foreach (var assignment in assignments)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@assignment.Title</strong>
+                                @if (!string.IsNullOrWhiteSpace(assignment.Description))
+                                {
+                                    <div class="assignment-description">@assignment.Description</div>
+                                }
+                            </td>
+                            <td>
+                                <div>@assignment.MentorName</div>
+                                @if (!string.IsNullOrWhiteSpace(assignment.AssignedToEmail))
+                                {
+                                    <div class="assignment-description assignment-description-tight">@assignment.AssignedToEmail</div>
+                                }
+                            </td>
+                            <td>@assignment.DueDate.ToString("dd MMM yyyy")</td>
+                            <td><span
+                                class="status-badge status-@assignment.Status.ToString().ToLowerInvariant()">@assignment.Status.GetDisplayName()</span>
+                            </td>
+                            <td><span
+                                class="priority-badge priority-@assignment.Priority.ToString().ToLowerInvariant()">@assignment.Priority.GetDisplayName()</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="assignment-actions" role="group">
+                                    @if (isAdmin)
+                                    {
+                                        <a class="btn btn-outline-light" asp-action="Edit" asp-route-id="@assignment.Id">Edit</a>
+                                        <a class="btn btn-outline-light" asp-action="Delete"
+                                           asp-route-id="@assignment.Id">Delete</a>
+                                    }
+                                    <a class="btn btn-outline-light" asp-action="Submit" asp-route-id="@assignment.Id">
+                                        @(isAdmin ? "Review" : "Submit work")
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">No assignments match the current filters.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

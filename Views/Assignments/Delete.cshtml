@@ -1,0 +1,44 @@
+@model Assignment
+@{
+    ViewData["Title"] = "Delete Assignment";
+}
+
+<section class="hero-panel hero-panel-short">
+    <div class="hero-copy">
+        <span class="eyebrow">Removal check</span>
+        <h1>Delete this assignment?</h1>
+        <p>This will remove the record from the tracker. Use this only when the task is no longer needed.</p>
+    </div>
+</section>
+
+<section class="form-shell mt-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <h2 class="mb-3">@Model.Title</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Intern</dt>
+                <dd class="col-sm-8">@Model.InternName</dd>
+                <dt class="col-sm-4">Assigned to</dt>
+                <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.AssignedToEmail) ? "Unassigned" :
+                                        Model.AssignedToEmail)</dd>
+                    <dt class="col-sm-4">Mentor</dt>
+                    <dd class="col-sm-8">@Model.MentorName</dd>
+                    <dt class="col-sm-4">Company</dt>
+                    <dd class="col-sm-8">@Model.Company</dd>
+                    <dt class="col-sm-4">Due date</dt>
+                    <dd class="col-sm-8">@Model.DueDate.ToString("dd MMM yyyy")</dd>
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">@Model.Status.GetDisplayName()</dd>
+                    <dt class="col-sm-4">Priority</dt>
+                    <dd class="col-sm-8">@Model.Priority.GetDisplayName()</dd>
+                </dl>
+            </div>
+            <div class="col-lg-4">
+                <form asp-action="Delete" method="post" class="d-grid gap-2">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger btn-lg">Yes, delete it</button>
+                    <a asp-action="Index" class="btn btn-outline-light btn-lg">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </section>

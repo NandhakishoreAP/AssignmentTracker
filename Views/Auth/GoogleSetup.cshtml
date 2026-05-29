@@ -1,0 +1,39 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Google Setup";
+    var role = (LoginRole)(ViewData["Role"] ?? LoginRole.User);
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<section class="panel hero-panel hero-panel-short">
+    <div class="hero-copy">
+        <span class="eyebrow">Google sign-in setup</span>
+        <h1>Connect Google once, then sign in with your account chooser.</h1>
+        <p>
+            This copy still needs your Google OAuth client id and secret. Add them once and the Google button will
+            open the normal Google sign-in flow for user or admin access.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#setup-steps">Show setup steps</a>
+            <a class="btn btn-outline-light btn-lg" asp-action="Login" asp-route-returnUrl="@returnUrl">Back to
+                login</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-grid content-grid-stack mt-4" id="setup-steps">
+        <article class="panel panel-span-2">
+            <h2>Set up user secrets</h2>
+            <p>Run these commands in the project folder, replacing the placeholder values with your Google OAuth
+                credentials:</p>
+                <pre class="setup-code">dotnet user-secrets set "Authentication:Google:ClientId" "your-client-id"
+dotnet user-secrets set "Authentication:Google:ClientSecret" "your-client-secret"</pre>
+                <p>Restart the app after saving the secrets, then return to the login page and use Continue with Google.</p>
+            </article>
+
+            <article class="panel">
+                <h2>What happens next</h2>
+                <p>Once Google signs the user in, the app stores the external profile in the database and opens the portal with
+                    the selected role.</p>
+                </article>
+            </section>

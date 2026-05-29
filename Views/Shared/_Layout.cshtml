@@ -1,0 +1,86 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Assignment Tracker</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/AssignmentTracker.styles.css" asp-append-version="true" />
+</head>
+
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <div class="container-xxl topbar-inner">
+                <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark">AT</span>
+                    <span>
+                        <span class="brand-title">Assignment Tracker</span>
+                        <span class="brand-subtitle">Internship workbench</span>
+                    </span>
+                </a>
+                <nav class="topnav">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-area="" asp-controller="Home" asp-action="Index">Dashboard</a>
+                        <a asp-area="" asp-controller="Assignments" asp-action="Index">Assignments</a>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-area="" asp-controller="Reports" asp-action="Index">Reports</a>
+                            <a asp-area="" asp-controller="Assignments" asp-action="Create" class="topnav-cta">Add
+                                Assignment</a>
+                            }
+                        }
+                        else
+                        {
+                            <a asp-area="" asp-controller="Home" asp-action="Privacy">About</a>
+                            <a asp-area="" asp-controller="Auth" asp-action="Login" class="topnav-cta">Login</a>
+                        }
+                    </nav>
+                </div>
+            </header>
+
+            <main class="container-xxl main-shell" role="main">
+                @if (TempData["Flash"] is string flashMessage)
+                {
+                    <div class="alert alert-success shadow-sm border-0 flash-banner" role="alert">
+                        @flashMessage
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer class="site-footer">
+                <div class="container-xxl footer-inner">
+                    <div>
+                        <strong>Assignment Tracker</strong>
+                        <p>Clean tracking for internship tasks, reviews, and deadlines.</p>
+                    </div>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="footer-actions">
+                            <span class="footer-user">@User.Identity?.Name · @(User.IsInRole("Admin") ? "Admin" : "User")</span>
+                            <form asp-controller="Auth" asp-action="Logout" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-light">Logout</button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <a asp-area="" asp-controller="Auth" asp-action="Login">Admin login</a>
+                    }
+                </div>
+            </footer>
+        </div>
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/js/site.js" asp-append-version="true"></script>
+        @await RenderSectionAsync("Scripts", required: false)
+    </body>
+
+</html>

@@ -1,0 +1,120 @@
+@model AssignmentTracker.ViewModels.AssignmentSubmitViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var isAdmin = Model.IsAdmin;
+}
+
+<section class="hero-panel hero-panel-short">
+    <div class="hero-copy">
+        <span class="eyebrow">@(isAdmin ? "Review submissions" : "Submit assignment")</span>
+        <h1>@Model.Title</h1>
+        <p>@Model.MentorName · @(Model.Company ?? "") @(string.IsNullOrWhiteSpace(Model.Department) ? "" : "· " +
+                        Model.Department)</p>
+            <p>Due @Model.DueDate.ToString("dd MMM yyyy")</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <div class="assignment-description">@Model.Description</div>
+            }
+        </div>
+    </section>
+
+    <section class="form-shell mt-4">
+        <form asp-action="Submit" method="post" enctype="multipart/form-data" class="row g-3">
+            <input type="hidden" asp-for="AssignmentId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="col-12">
+                <div class="workbench-note">
+                    <strong>@(isAdmin ? "Admin review mode" : "User submission mode")</strong>
+                    <span>@(isAdmin ? "Add notes or a response file for the user to see." : "Upload a file, add a URL, or include notes. You can submit more than once.")</span>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <label asp-for="SubmissionUrl" class="form-label">@(isAdmin ? "Response URL" : "Submission URL")</label>
+                <input asp-for="SubmissionUrl" class="form-control" placeholder="https://..." />
+                <span asp-validation-for="SubmissionUrl" class="text-danger"></span>
+            </div>
+            <div class="col-lg-4">
+                <label asp-for="Attachment" class="form-label">@(isAdmin ? "Response file" : "Attachment")</label>
+                <input asp-for="Attachment" class="form-control" type="file"
+                       accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.zip,.txt" />
+                <span asp-validation-for="Attachment" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Notes" class="form-label">@(isAdmin ? "Admin notes" : "Notes")</label>
+                <textarea asp-for="Notes" class="form-control" rows="4"
+                          placeholder="@(isAdmin ? "Add review notes or instructions for the user." : "Add a short note for the mentor or admin.")"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+            <div class="col-12 d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn btn-primary">@(isAdmin ? "Save review" : "Send submission")</button>
+                <a asp-action="Index" class="btn btn-outline-light">Back to assignments</a>
+            </div>
+            <div class="col-12">
+                @if (!string.IsNullOrWhiteSpace(Model.CurrentSubmissionUrl) ||
+                !string.IsNullOrWhiteSpace(Model.CurrentFileName))
+                {
+                    <div class="workbench-note">
+                        <strong>Latest submission</strong>
+                        <span>
+                            @if (!string.IsNullOrWhiteSpace(Model.CurrentSubmissionUrl))
+                            {
+                                <a href="@Model.CurrentSubmissionUrl" target="_blank" rel="noopener">Open the previous link</a>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(Model.CurrentFileName))
+                            {
+                                <span>@Model.CurrentFileName</span>
+                            }
+                        </span>
+                    </div>
+                }
+            </div>
+        </form>
+    </section>
+
+    <section class="content-grid content-grid-stack mt-4">
+        <article class="panel panel-span-2">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">Submission history</span>
+                    <h2>All user uploads and admin responses</h2>
+                </div>
+            </div>
+            @if (Model.SubmissionHistory.Any())
+            {
+                <div class="submission-history">
+                    @foreach (var submission in Model.SubmissionHistory)
+                    {
+                        <div class="submission-card">
+                            <div class="submission-card-head">
+                                <strong>@submission.SubmittedByName</strong>
+                                <span class="status-badge @(submission.SubmittedByRole == "Admin" ? "status-reviewed" : "status-inprogress")">@submission.SubmittedByRole</span>
+                            </div>
+                            <div class="assignment-description assignment-description-tight">@submission.SubmittedAtUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</div>
+                            @if (!string.IsNullOrWhiteSpace(submission.Notes))
+                            {
+                                <p class="submission-notes">@submission.Notes</p>
+                            }
+                            <div class="submission-links">
+                                @if (!string.IsNullOrWhiteSpace(submission.SubmissionUrl))
+                                {
+                                    <a href="@submission.SubmissionUrl" target="_blank" rel="noopener">Open link</a>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(submission.FilePath))
+                                {
+                                    <a href="@submission.FilePath" target="_blank" rel="noopener">Download file</a>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="empty-state">No submissions yet.</p>
+            }
+        </article>
+    </section>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }

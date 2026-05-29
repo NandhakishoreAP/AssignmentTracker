@@ -1,0 +1,116 @@
+@model ReportsViewModel
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<section class="hero-panel hero-panel-short">
+    <div class="hero-copy">
+        <span class="eyebrow">Team analytics</span>
+        <h1>See how the internship workload is moving.</h1>
+        <p>Summaries, mentor load, overdue work, and next deadlines are grouped into a single reporting page.</p>
+    </div>
+</section>
+
+<section class="content-grid mt-4">
+    <article class="panel metric-card-accent">
+        <span>Total</span>
+        <strong>@Model.TotalAssignments</strong>
+    </article>
+    <article class="panel">
+        <span>In progress</span>
+        <strong>@Model.InProgressAssignments</strong>
+    </article>
+    <article class="panel">
+        <span>Completed</span>
+        <strong>@Model.CompletedAssignments</strong>
+    </article>
+    <article class="panel">
+        <span>Due soon</span>
+        <strong>@Model.DueSoonAssignments</strong>
+    </article>
+    <article class="panel">
+        <span>Overdue</span>
+        <strong>@Model.OverdueAssignments</strong>
+    </article>
+</section>
+
+<section class="content-grid content-grid-stack mt-4">
+    <article class="panel panel-span-2">
+        <div class="panel-heading">
+            <div>
+                <span class="eyebrow">Mentor load</span>
+                <h2>Who has the most active assignments</h2>
+            </div>
+        </div>
+        <div class="report-list">
+            @if (Model.MentorLoads.Any())
+            {
+                @foreach (var mentor in Model.MentorLoads)
+                {
+                    <div class="report-row">
+                        <strong>@mentor.MentorName</strong>
+                        <span>@mentor.AssignmentCount assignments</span>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="empty-state">No mentor data yet.</p>
+            }
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="panel-heading">
+            <div>
+                <span class="eyebrow">Alerts</span>
+                <h2>Overdue items</h2>
+            </div>
+        </div>
+        <div class="report-list">
+            @if (Model.OverdueItems.Any())
+            {
+                @foreach (var item in Model.OverdueItems)
+                {
+                    <div class="report-row">
+                        <strong>@item.Title</strong>
+                        <span>@item.DueDate.ToString("dd MMM")</span>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="empty-state">No overdue items.</p>
+            }
+        </div>
+    </article>
+</section>
+
+<section class="panel mt-4">
+    <div class="panel-heading">
+        <div>
+            <span class="eyebrow">Up next</span>
+            <h2>Upcoming assignments</h2>
+        </div>
+    </div>
+    <div class="report-list">
+        @if (Model.UpcomingAssignments.Any())
+        {
+            @foreach (var item in Model.UpcomingAssignments)
+            {
+                <div class="report-row">
+                    <div>
+                        <strong>@item.Title</strong>
+                        <div class="text-muted">@item.MentorName · @item.Company</div>
+                    </div>
+                    <span
+                    class="priority-badge priority-@item.Priority.ToString().ToLowerInvariant()">@item.Priority.GetDisplayName()</span>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="empty-state">Nothing is due soon.</p>
+        }
+    </div>
+</section>

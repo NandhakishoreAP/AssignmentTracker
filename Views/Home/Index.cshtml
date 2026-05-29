@@ -1,0 +1,158 @@
+﻿@model HomeDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var completionRate = Model.TotalAssignments == 0 ? 0 : (int)Math.Round((double)Model.CompletedAssignments /
+Model.TotalAssignments * 100);
+    var displayName = User.Identity?.Name ?? "Admin";
+    var isAdmin = Model.IsAdmin;
+}
+
+<section class="hero-panel">
+    <div class="hero-copy">
+        <span class="eyebrow">Internship assignment portal</span>
+        <h1>Welcome back, @displayName.</h1>
+        <p class="mode-pill">@Model.ModeLabel</p>
+        <p>@(isAdmin
+                                        ? "Track tasks, reviews, and deadlines in one clean workspace. Keep mentor feedback, submissions, and due dates visible at a glance."
+                                        : Model.IsPersonalized
+                                            ? "Track your own submissions, due dates, and updates in a lighter personal workspace."
+                                            : "Track your tasks, submit work, and keep due dates visible at a glance.")</p>
+            <div class="hero-actions">
+                @if (isAdmin)
+                {
+                    <a class="btn btn-primary btn-lg" asp-controller="Assignments" asp-action="Create">New Assignment</a>
+                }
+                <a class="btn btn-outline-light btn-lg" asp-controller="Assignments" asp-action="Index">Open Workbench</a>
+                @if (isAdmin)
+                {
+                    <a class="btn btn-outline-light btn-lg" asp-controller="Reports" asp-action="Index">View Reports</a>
+                }
+            </div>
+            @if (!isAdmin && Model.IsPersonalized)
+            {
+                <p class="panel-note">This view is filtered to assignments matched to your account name.</p>
+            }
+        </div>
+
+        <div class="hero-metrics">
+            <div class="metric-card metric-card-accent">
+                <span>Total assignments</span>
+                <strong>@Model.TotalAssignments</strong>
+            </div>
+            <div class="metric-grid">
+                <div class="metric-card">
+                    <span>In progress</span>
+                    <strong>@Model.InProgressAssignments</strong>
+                </div>
+                <div class="metric-card">
+                    <span>Due soon</span>
+                    <strong>@Model.DueSoonAssignments</strong>
+                </div>
+                <div class="metric-card">
+                    <span>Overdue</span>
+                    <strong>@Model.OverdueAssignments</strong>
+                </div>
+                <div class="metric-card">
+                    <span>Completed</span>
+                    <strong>@Model.CompletedAssignments</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-grid">
+        <article class="panel panel-span-2">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">Progress</span>
+                    <h2>Completion snapshot</h2>
+                </div>
+                <strong>@completionRate%</strong>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: @completionRate%;"></div>
+            </div>
+            <p class="panel-note">@Model.CompletedAssignments of @Model.TotalAssignments assignments are marked as submitted
+                or reviewed.</p>
+            </article>
+
+            <article class="panel">
+                <span class="eyebrow">Quick status</span>
+                <h2>@(isAdmin ? "What needs attention" : "Your active workspace")</h2>
+                <ul class="status-list">
+                    <li><span>@(isAdmin ? "In progress" : "Open items")</span><strong>@Model.InProgressAssignments</strong></li>
+                    <li><span>@(isAdmin ? "Due within 3 days" : "Needs attention soon")</span><strong>@Model.DueSoonAssignments</strong></li>
+                    <li><span>@(isAdmin ? "Overdue" : "Past due")</span><strong>@Model.OverdueAssignments</strong></li>
+                </ul>
+            </article>
+        </section>
+
+        <section class="content-grid content-grid-stack">
+            <article class="panel panel-span-2">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">Next up</span>
+                        <h2>@(isAdmin ? "Upcoming assignments" : "Your assignments")</h2>
+                    </div>
+                    <a asp-controller="Assignments" asp-action="Index">View all</a>
+                </div>
+
+                <div class="task-stack">
+                    @if (Model.UpcomingAssignments.Any())
+                    {
+                        @foreach (var assignment in Model.UpcomingAssignments)
+                        {
+                            <div class="task-row">
+                                <div>
+                                    <h3>@assignment.Title</h3>
+                                    <p>@assignment.Company · @assignment.MentorName</p>
+                                    @if (!string.IsNullOrWhiteSpace(assignment.Description))
+                                    {
+                                        <div class="assignment-description">@assignment.Description</div>
+                                    }
+                                </div>
+                                <div class="task-meta">
+                                    <span
+                                    class="priority-badge priority-@assignment.Priority.ToString().ToLowerInvariant()">@assignment.Priority.GetDisplayName()</span>
+                                    <span>@assignment.DueDate.ToString("dd MMM")</span>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="empty-state">Nothing queued right now. Add a new assignment to get started.</p>
+                    }
+                </div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">Recent activity</span>
+                        <h2>@(isAdmin ? "Latest changes" : "Your latest updates")</h2>
+                    </div>
+                </div>
+
+                <div class="activity-list">
+                    @if (Model.RecentAssignments.Any())
+                    {
+                        @foreach (var assignment in Model.RecentAssignments)
+                        {
+                            <div class="activity-item">
+                                <div>
+                                    <strong>@assignment.Title</strong>
+                                    <p class="assignment-description assignment-description-tight">@assignment.Description</p>
+                                </div>
+                                <span
+                                class="status-badge status-@assignment.Status.ToString().ToLowerInvariant()">@assignment.Status.GetDisplayName()</span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="empty-state">No assignments yet.</p>
+                    }
+                </div>
+            </article>
+        </section>

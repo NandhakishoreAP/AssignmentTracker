@@ -1,0 +1,60 @@
+@model LoginViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Login";
+    var googleAuthEnabled = ViewData["GoogleAuthEnabled"] as bool? ?? false;
+}
+
+<section class="auth-shell">
+    <div class="auth-choices">
+        <article class="auth-choice-card auth-choice-card-user">
+            <span class="eyebrow">User access</span>
+            <h1>Continue with Google</h1>
+            <p>Use your Google account to open the lighter task view and submit your assignment updates.</p>
+            <div class="d-grid gap-3">
+                <form asp-action="GoogleLogin" method="post" class="d-grid">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <input type="hidden" asp-for="SelectedRole" value="User" />
+                    <button type="submit" class="btn btn-primary btn-lg">Continue with Google</button>
+                </form>
+                <form asp-action="QuickUserLogin" method="post" class="d-grid">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <button type="submit" class="btn btn-outline-light btn-lg">Use demo user</button>
+                </form>
+            </div>
+        </article>
+
+        <article class="auth-choice-card auth-choice-card-admin">
+            <span class="eyebrow">Admin access</span>
+            <h1>Continue with Google or use the demo admin</h1>
+            <p>Google works for admin too. If you just want to test the portal, use the demo admin sign-in.</p>
+            <div class="d-grid gap-3">
+                <form asp-action="GoogleLogin" method="post" class="d-grid">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <input type="hidden" asp-for="SelectedRole" value="Admin" />
+                    <button type="submit" class="btn btn-primary btn-lg">Continue with Google as admin</button>
+                </form>
+                <form asp-action="QuickAdminLogin" method="post" class="d-grid">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <button type="submit" class="btn btn-outline-light btn-lg">Use demo admin</button>
+                </form>
+            </div>
+        </article>
+    </div>
+
+    <div class="auth-help">
+        @if (!googleAuthEnabled)
+        {
+            <p>Google sign-in is not configured in this local copy yet, so the Google button will show the setup page.
+                Use the demo user or demo admin buttons right now, then add your own OAuth credentials to enable Google.</p>
+            }
+        </div>
+    </section>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }

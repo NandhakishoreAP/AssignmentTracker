@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<section class="panel hero-panel hero-panel-short">
+    <div class="hero-copy">
+        <span class="eyebrow">Access denied</span>
+        <h1>You do not have permission to view this page.</h1>
+        <p>Please log in with an admin account to continue.</p>
+        <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" asp-controller="Auth" asp-action="Login">Go to login</a>
+        </div>
+    </div>
+</section>
